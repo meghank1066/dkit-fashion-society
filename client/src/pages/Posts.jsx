@@ -86,7 +86,7 @@ export default function Posts() {
       .then((res) => {
         const mapped = res.data.map((p) => ({
           ...p,
-          sectionId: p.sectionId || (p.isFeatured ? "featured" : "uncategorized"),
+          sectionId: (p.sectionId !== "featured" && p.sectionId) || (p.isFeatured ? "featured" : "uncategorized"),
         }));
         setPosts(mapped);
       })
@@ -154,20 +154,20 @@ export default function Posts() {
 
   const handleToggleFeatured = async (postId, currentFeatured) => {
     const nextFeatured = !currentFeatured;
+    // unfeaturing a post that lived in "Featured Posts" moves it back to uncategorized
+    const leavingFeatured =
+      !nextFeatured && posts.find((p) => p._id === postId)?.sectionId === "featured";
+    const changes = {
+      isFeatured: nextFeatured,
+      ...(leavingFeatured ? { sectionId: "uncategorized" } : {}),
+    };
     try {
       setPosts((prev) =>
         prev.map((p) =>
-          p._id === postId
-            ? {
-                ...p,
-                isFeatured: nextFeatured,
-              }
-            : p
+          p._id === postId ? { ...p, ...changes } : p
         )
       );
-      await API.patch(`/api/posts/${postId}`, {
-        isFeatured: nextFeatured,
-      });
+      await API.patch(`/api/posts/${postId}`, changes);
     } catch (err) {
       console.error("Failed to update featured status:", err);
       fetchPosts();
@@ -182,14 +182,14 @@ export default function Posts() {
             ? {
                 ...p,
                 sectionId: newSectionId,
-                ...(newSectionId === "featured" ? { isFeatured: true } : {}),
+                isFeatured: newSectionId === "featured",
               }
             : p
         )
       );
      await API.patch(`/api/posts/${postId}`, {
         sectionId: newSectionId,
-        ...(newSectionId === "featured" ? { isFeatured: true } : {}),
+        isFeatured: newSectionId === "featured",
       });
     } catch (err) {
       console.error("Failed to assign section:", err);

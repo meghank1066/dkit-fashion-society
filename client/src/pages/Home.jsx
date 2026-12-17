@@ -4,7 +4,7 @@ import API from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 import { useHeroPhoto, ChangeHeroPhotoButton } from "../components/HeroPhoto";
 import SocietyCalendar from "../components/SocietyCalendar";
-import { formatEventDate, isPastEvent } from "../utils/eventDate";
+import { formatEventDate } from "../utils/eventDate";
 
 const CATEGORY_LABELS = {
   announcement: "Announcement",
@@ -33,12 +33,12 @@ export default function Home() {
         // Hide archived posts. The API returns posts in the order set by dragging on the blog page.
         const posts = res.data.filter(post => !post.isArchived);
 
-        // "Upcoming Events" = featured posts (Feature ★ on the blog page).
-        // Once a post's event date has passed it drops off automatically - no need to unfeature it.
-        setEvents(posts.filter(post => post.isFeatured && !isPastEvent(post)));
+        // "Recent Events & Featured Posts" = featured posts (Feature ★ on the blog page).
+        // Past events stay here until you unfeature them.
+        setEvents(posts.filter(post => post.isFeatured));
 
         // "Blog" = Editorial posts (set Category to Editorial on the blog page).
-        // Featured ones are left out here since they already show under Upcoming Events.
+        // Featured ones are left out here since they already show in the featured section above.
         // Only the 3 most recently added - "View All" goes to the full blog page.
         setBlogPosts(
           posts
@@ -91,9 +91,9 @@ export default function Home() {
       <section className="max-w-7xl mx-auto px-5 sm:px-8 py-20">
         <div className="flex flex-col sm:flex-row justify-between sm:items-end mb-12 gap-5">
           <div>
-            <h2 className="text-4xl md:text-5xl font-serif">Upcoming Events</h2>
+            <h2 className="text-4xl md:text-5xl font-serif">Recent Events & Featured Posts</h2>
             <p className="text-gray-500 mt-3 text-base md:text-lg">
-              Discover the latest DKIT Fashion Society activities.
+              Catch up on the latest from DKIT Fashion Society.
             </p>
           </div>
           <Link
